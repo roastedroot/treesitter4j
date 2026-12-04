@@ -31,6 +31,27 @@
             <groupId>run.endive</groupId>
             <artifactId>wasi</artifactId>
         </dependency>
+        <!-- Panama FFM, used on Java 25+ -->
+        <dependency>
+            <groupId>run.endive</groupId>
+            <artifactId>redline-runner-experimental</artifactId>
+        </dependency>
+        <!-- jffi, used on older JDKs -->
+        <dependency>
+            <groupId>run.endive</groupId>
+            <artifactId>redline-runner-jffi-experimental</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.jnr</groupId>
+            <artifactId>jffi</artifactId>
+            <version>${jffi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.jnr</groupId>
+            <artifactId>jffi</artifactId>
+            <version>${jffi.version}</version>
+            <classifier>native</classifier>
+        </dependency>
 
         <dependency>
             <groupId>tools.jackson.core</groupId>
@@ -70,6 +91,7 @@
                             <wasmFile>${project.basedir}/../wasm-build/wasm/tree-sitter.wasm</wasmFile>
                             <interpreterFallback>WARN</interpreterFallback>
                             <moduleInterface>io.roastedroot.treesitter.TreeSitter</moduleInterface>
+                            <redlineExperimental>true</redlineExperimental>
                         </configuration>
                     </execution>
                 </executions>
