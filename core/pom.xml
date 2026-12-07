@@ -52,6 +52,11 @@
             <version>${jffi.version}</version>
             <classifier>native</classifier>
         </dependency>
+        <!-- Required by the Redline-enabled code generated in TreeSitterModule -->
+        <dependency>
+            <groupId>run.endive</groupId>
+            <artifactId>redline-api-experimental</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>tools.jackson.core</groupId>
@@ -75,6 +80,14 @@
     </dependencies>
 
     <build>
+        <extensions>
+            <!-- Detects os.detected.name / os.detected.arch, mapped below to the Redline target triple -->
+            <extension>
+                <groupId>kr.motd.maven</groupId>
+                <artifactId>os-maven-plugin</artifactId>
+                <version>${os-maven-plugin.version}</version>
+            </extension>
+        </extensions>
         <plugins>
             <plugin>
                 <groupId>run.endive</groupId>
@@ -92,7 +105,10 @@
                             <interpreterFallback>WARN</interpreterFallback>
                             <moduleInterface>io.roastedroot.treesitter.TreeSitter</moduleInterface>
                             <redlineExperimental>true</redlineExperimental>
-                            <methodSplitting>true</methodSplitting>
+                            <!-- Local builds: native code for the current OS + arch only. The release profile builds all targets. -->
+                            <redlineTargetsExperimental>
+                                <target>${redline.arch}-${redline.os}</target>
+                            </redlineTargetsExperimental>
                         </configuration>
                     </execution>
                 </executions>
@@ -102,6 +118,63 @@
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <version>${build-helper-maven-plugin.version}</version>
                 <executions>
+                    <!-- Map os-maven-plugin values to a Redline target triple: <arch>-<vendor>-<os> -->
+                    <execution>
+                        <id>redline-arch</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>redline.arch</name>
+                            <value>${os.detected.arch}</value>
+                            <regex>^aarch_64$</regex>
+                            <replacement>aarch64</replacement>
+                            <failIfNoMatch>false</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>redline-os-mac</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>redline.os</name>
+                            <value>${os.detected.name}</value>
+                            <regex>^osx$</regex>
+                            <replacement>apple-darwin</replacement>
+                            <failIfNoMatch>false</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>redline-os-linux</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>redline.os</name>
+                            <value>${redline.os}</value>
+                            <regex>^linux$</regex>
+                            <replacement>unknown-linux-gnu</replacement>
+                            <failIfNoMatch>false</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>redline-os-windows</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>redline.os</name>
+                            <value>${redline.os}</value>
+                            <regex>^windows$</regex>
+                            <replacement>pc-windows-msvc</replacement>
+                            <failIfNoMatch>false</failIfNoMatch>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>add-endive-generated-sources</id>
                         <phase>generate-sources</phase>
@@ -124,4 +197,33 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>run.endive</groupId>
+                        <artifactId>endive-compiler-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>compile-tree-sitter</id>
+                                <configuration>
+                                    <redlineTargetsExperimental combine.self="override">
+                                        <target>x86_64-unknown-linux-gnu</target>
+                                        <target>aarch64-unknown-linux-gnu</target>
+                                        <target>x86_64-apple-darwin</target>
+                                        <target>aarch64-apple-darwin</target>
+                                        <target>x86_64-pc-windows-msvc</target>
+                                        <target>aarch64-pc-windows-msvc</target>
+                                    </redlineTargetsExperimental>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
