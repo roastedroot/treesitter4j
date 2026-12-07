@@ -21,8 +21,7 @@ public final class TreeSitter implements AutoCloseable {
         ImportValues imports = ImportValues.builder()
                 .addFunction(wasi.toHostFunctions())
                 .build();
-        Instance instance = Instance.builder(TreeSitterModule.load())
-                .withMachineFactory(TreeSitterModule::create)
+        Instance instance = TreeSitterModule.builder()
                 .withImportValues(imports)
                 .build();
 
