@@ -92,6 +92,7 @@
                             <interpreterFallback>WARN</interpreterFallback>
                             <moduleInterface>io.roastedroot.treesitter.TreeSitter</moduleInterface>
                             <redlineExperimental>true</redlineExperimental>
+                            <methodSplitting>true</methodSplitting>
                         </configuration>
                     </execution>
                 </executions>
